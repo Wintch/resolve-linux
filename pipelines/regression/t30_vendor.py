@@ -231,12 +231,13 @@ def main():
             return f"{len(text)} chars since {major - 1}.0"
 
         def scripting_docs():
-            need("get_scripting_docs")
-            data, _ = call_ok("get_scripting_docs", {"document": "README.md", "section": "TOC"})
+            tool = "get_docs" if "get_docs" in catalog else "get_scripting_docs"   # renamed in 21.2.1
+            need(tool)
+            data, _ = call_ok(tool, {"document": "README.md", "section": "TOC"})
             toc = text_of(data)
             lines = [ln for ln in toc.splitlines() if ln.strip()]
             expect(len(lines) >= 5, f"README TOC has {len(lines)} lines: {toc[:200]}")
-            data, _ = call_ok("get_scripting_docs", {"document": "DCTLReadme.txt"})
+            data, _ = call_ok(tool, {"document": "DCTLReadme.txt"})
             dctl = text_of(data)
             expect("__DEVICE__" in dctl and "transform" in dctl, f"DCTL readme lacks the transform signature ({len(dctl)} chars)")
             return f"README TOC {len(lines)} lines, DCTL readme {len(dctl)} chars"
@@ -543,7 +544,7 @@ result = [bool(it.GetNodeGraph().SetNodeLabel(1, {label!r})),
             suite.check("search_scripting_api finds AddEffect", search_api)
             suite.check("get_scripting_api serves the installed stub, names the running version", scripting_api)
             suite.check("get_whats_new returns the changelog", whats_new)
-            suite.check("get_scripting_docs returns README and DCTL docs", scripting_docs)
+            suite.check("the docs tool returns README and DCTL docs", scripting_docs)
             suite.check("scratch media timeline", media_timeline)
             suite.check("get_image same timecode -> identical bytes", image_repeatable)
             suite.check("get_image follows timecode and frame_offset", image_follows_timecode)

@@ -48,6 +48,8 @@ NOGUI = os.environ.get("RESOLVE_XVFB_NOGUI", "") == "1"
 TAG = DISPLAY.lstrip(":")
 LOCK_PATH = f"/tmp/resolve_xvfb_{TAG}.lock"
 CLIENTS = f"/tmp/resolve_xvfb_{TAG}.clients"
+# the session id of the Resolve we started (regression/rlib.py reads it too): see display_of
+SID_FILE = f"/tmp/resolve_xvfb_{TAG}.sid"
 
 
 def log(msg):
@@ -119,7 +121,15 @@ def display_of(pid):
         for kv in open(f"/proc/{pid}/environ", "rb").read().split(b"\0"):
             if kv.startswith(b"DISPLAY="):
                 return kv[8:].decode()
+        return None
     except OSError:
+        pass
+    # Resolve 21.2.1 can leave its environment unreadable even to its own user: then it is ours only if it is in
+    # the session we started it in
+    try:
+        if os.stat(SID_FILE).st_uid == os.getuid() and os.getsid(pid) == int(open(SID_FILE).read()):
+            return DISPLAY
+    except (OSError, ValueError):
         pass
     return None
 
@@ -177,6 +187,8 @@ def ensure_session():
     t0 = time.monotonic()
     proc = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, start_new_session=True)
+    with open(SID_FILE, "w") as sid_file:
+        sid_file.write(str(proc.pid))
     if rh.wait_until_scriptable(BOOT_TIMEOUT) is None:
         log(f"FAILED: not scriptable after {BOOT_TIMEOUT:.0f}s; cleaning up")
         rh._kill_process(proc)

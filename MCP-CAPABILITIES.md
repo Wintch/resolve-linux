@@ -11,7 +11,7 @@ the live tests run against this catalog; this file is just the map.
 
 ## Version
 
-Community server **v5.2.11**: 37 tools. The action table below was extracted
+Community server **v5.14.38** (regression suite, [UPGRADE-21.2.1.md](UPGRADE-21.2.1.md)): 37 tools, 753 documented actions; the vendor server of Resolve 21.2.1 has 19 tools (`get_scripting_docs` is now `get_docs`, `describe_timeline` is new). The text and table below were not re-extracted: they describe up to **v5.2.11**: 37 tools. The action table below was extracted
 at v4.13.2 (721 actions; the absolute count depends on the parser, because
 each tool documents its actions in a different format, so compare deltas, not
 totals). Added since and not in the table: `timeline.replace_source_range`

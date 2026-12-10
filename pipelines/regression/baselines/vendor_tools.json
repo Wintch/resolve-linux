@@ -1,5 +1,5 @@
 {
- "count": 18,
+ "count": 19,
  "tools": [
   {
    "name": "delete_lut_file",
@@ -17,11 +17,29 @@
    ]
   },
   {
+   "name": "describe_timeline",
+   "properties": [
+    "end",
+    "include_transcript",
+    "start",
+    "timeline",
+    "tracks"
+   ]
+  },
+  {
    "name": "generate_lut",
    "properties": [
     "path",
     "size",
     "transform"
+   ]
+  },
+  {
+   "name": "get_docs",
+   "properties": [
+    "as_file",
+    "document",
+    "section"
    ]
   },
   {
@@ -49,14 +67,6 @@
     "as_file",
     "outline",
     "types"
-   ]
-  },
-  {
-   "name": "get_scripting_docs",
-   "properties": [
-    "as_file",
-    "document",
-    "section"
    ]
   },
   {

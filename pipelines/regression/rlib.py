@@ -353,7 +353,17 @@ def display_of(pid):
         for kv in Path(f"/proc/{pid}/environ").read_bytes().split(b"\0"):
             if kv.startswith(b"DISPLAY="):
                 return kv[8:].decode(errors="replace")
+        return None
     except OSError:
+        pass
+    # an unreadable environment (Resolve 21.2.1): ours if it is in the session mcp-benchmark/resolve_xvfb_stdio.py
+    # started, which it records per display
+    try:
+        sid = os.getsid(pid)
+        for f in Path("/tmp").glob("resolve_xvfb_*.sid"):
+            if f.stat().st_uid == os.getuid() and int(f.read_text()) == sid:
+                return ":" + f.stem.removeprefix("resolve_xvfb_")
+    except (OSError, ValueError):
         pass
     return None
 
@@ -382,7 +392,16 @@ def resolve_processes():
                                                           and "resolve" in os.path.dirname(cmd[0]).lower()))
         if by_exe or by_cmd:
             out.append({"pid": pid, "nogui": "-nogui" in cmd, "display": display_of(pid), "cmd": " ".join(cmd)[:200]})
-    return out
+    # Resolve forks a "resolve monitor" child with the same command line: that is the same Resolve, not a second one
+    pids = {p["pid"] for p in out}
+    return [p for p in out if parent_of(p["pid"]) not in pids]
+
+
+def parent_of(pid):
+    try:
+        return int(Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[1])
+    except (OSError, ValueError, IndexError):
+        return None
 
 
 def xvfb_pids(display):

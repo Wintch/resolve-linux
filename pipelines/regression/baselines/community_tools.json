@@ -1,5 +1,5 @@
 {
- "actions": 730,
+ "actions": 753,
  "capabilities": [
   "drx_track_grade_check",
   "duplicate_make_current",
@@ -46,16 +46,36 @@
   },
   {
    "actions": [
+    "conform_lint",
     "execute_selects",
     "execute_silence_ripple",
     "execute_swap",
     "execute_tighten",
+    "first_impression",
+    "generate_captions",
     "get_plan",
+    "journal",
     "list_plans",
+    "plan_beat_cuts",
+    "plan_broll",
+    "plan_dead_space_markers",
+    "plan_prebalance",
+    "plan_reference_match",
+    "plan_report",
     "plan_selects",
     "plan_silence_ripple",
+    "plan_string_out",
     "plan_swap",
-    "plan_tighten"
+    "plan_tighten",
+    "plan_transcript_tighten",
+    "plan_turnover",
+    "propose_structure",
+    "rank_takes",
+    "rule_of_six_audit",
+    "search_spoken_content",
+    "setup_sheet",
+    "sound_density_audit",
+    "split_edit_audit"
    ],
    "name": "edit_engine",
    "properties": [
@@ -418,10 +438,6 @@
     "get_by_custom_data",
     "get_custom_data",
     "get_flags",
-    "link_full_resolution_media",
-    "monitor_growing_file",
-    "replace_clip_preserve_sub_clip",
-    "set_name",
     "update_custom_data"
    ],
    "name": "media_pool_item_markers",
@@ -629,6 +645,7 @@
     "clear_executions",
     "clear_mcp_update_preferences",
     "close_control_panel",
+    "connected_clients",
     "control_panel_status",
     "delete_user_preferences_preset",
     "describe_api",
@@ -669,6 +686,8 @@
     "set_keyframe_mode",
     "set_mcp_update_policy",
     "snooze_mcp_update",
+    "transport_press",
+    "transport_status",
     "verification_stats"
    ],
    "name": "resolve_control",
@@ -784,6 +803,8 @@
     "insert_title",
     "lift_range",
     "list",
+    "list_locks",
+    "lock",
     "marker_thumbnail_review",
     "move_clips",
     "normalize_audio_level",
@@ -816,6 +837,7 @@
     "thumbnail_contact_sheet",
     "title_property_scan",
     "transcription_capabilities",
+    "unlock",
     "voice_isolation_capabilities"
    ],
    "name": "timeline",
@@ -827,6 +849,7 @@
   {
    "actions": [
     "analyze_dolby_vision",
+    "check_captions_live",
     "create_subtitles",
     "detect_scene_cuts",
     "grab_all_stills",

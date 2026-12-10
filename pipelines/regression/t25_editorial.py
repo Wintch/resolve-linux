@@ -23,14 +23,17 @@ import base64
 import io
 import json
 import subprocess
+import tempfile
 import time
+from pathlib import Path
 
 import rlib
 from rlib import FIXTURE_PRELUDE, SCRATCH, SCRATCH_PREFIX, Skip, expect, run_script
 
 suite = rlib.Suite("t25_editorial")
 NODE_BIN = rlib.COMMUNITY_REPO / "bin" / "davinci-resolve-advanced-mcp.mjs"
-DRX = SCRATCH / (SCRATCH_PREFIX + "t25_tlgrade.drx")
+# the community Node server (5.10.0+) only writes under the system temp dir
+DRX = Path(tempfile.gettempdir()) / (SCRATCH_PREFIX + "t25_tlgrade.drx")
 SRT = SCRATCH / (SCRATCH_PREFIX + "t25_subs.srt")
 RENDER_DIR = SCRATCH / (SCRATCH_PREFIX + "t25_render")
 TRANSITION = {"type": "Cross Dissolve", "category": "simple", "position": "end", "alignment": "center", "duration": 12}

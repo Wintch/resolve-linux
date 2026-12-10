@@ -25,6 +25,7 @@ each editing task covered, the aim is:
 | [MCP-CAPABILITIES.md](MCP-CAPABILITIES.md) | the full tool → action catalog of the community MCP server and the vendor's own `ResolveMCP` |
 | [SCRIPTING-API-21.md](SCRIPTING-API-21.md) | which Resolve 21.x scripting API additions work when exercised live, which hang or stay inconclusive |
 | [PERFORMANCE.md](PERFORMANCE.md) | hardware performance guide: storage and filesystems, RAM, cache placement, proxies, VRAM, swap |
+| [UPGRADE-21.2.1.md](UPGRADE-21.2.1.md) | what changes with Resolve 21.2.1 and community server v5.14.38, validated in a container |
 | [pipelines/](#pipelines) | the tools, one folder each (see below) |
 
 ## Reference machine
@@ -361,6 +362,7 @@ survey.
 
 | Folder | What |
 |---|---|
+| [diagnostic-containers/](pipelines/diagnostic-containers/) | Resolve (free or Studio) and the community MCP server in an isolated Docker container with the GPU, to try a release without touching the host's install |
 | [mcp-benchmark/](pipelines/mcp-benchmark/) | the automation layer: `ResolveClient`, its live test, native-vs-community benchmarks, the `-nogui`/Xvfb launchers, `mcp_filter.py`, `resolve_mcp_wrapper.sh` (what `.mcp.json` points at), loudness gate, pixel-diff grade check |
 | [regression/](pipelines/regression/) | one command (`run.sh`) to validate the rig after upgrading Resolve, the community server, the driver or the wrappers: install and API-surface baselines, `ResolveClient`, both MCP servers, the 21.2 scripting additions and the session backends, on the fixture project only |
 | [prepare-for-resolve/](pipelines/prepare-for-resolve/) | normalizes a folder of footage before import: AAC → PCM, VFR → nearest standard constant rate, interlacing, unsupported codecs; `--edition free` makes DNxHR `.mov` files for the free edition (tiers with `--dnxhr-profile`), the default `studio` prefers NVENC and warns when it falls back to CPU; has a test |
@@ -379,6 +381,15 @@ Run the Python tools with the community MCP checkout's venv, or a venv built fro
 - **Pre-conforming mismatched sources** (resolution, aspect, frame rate) to a target timeline in `prepare-for-resolve`.
 - **Separate benchmarks for AI Ultra NR vs Temporal NR**: neither has a scripting method before 21.2 (whether 21.2's
   `TimelineItem.AddEffect` takes them is untested), so each has to be applied by hand on its own test clip.
+
+## Related projects
+
+This repo is about **DaVinci Resolve** on Linux. Two public projects sit next to it and are not documented here:
+
+| Project | Purpose |
+|---|---|
+| [Wintch/bridgeai](https://github.com/Wintch/bridgeai) (MIT) | the chat agents that *use* this: they reach Resolve through the MCP servers, and hold the host-side launchers |
+| ArtCraft's open-source apps, such as [EffectCraft](https://github.com/storytold/effectcraft) (motion graphics) and [FilmCraft](https://github.com/storytold/filmcraft) (video editor), MIT or Apache-2.0 | separate programs, not part of Resolve; their containers and agent setup belong to bridgeai |
 
 ## License
 

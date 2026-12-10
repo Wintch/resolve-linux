@@ -11,7 +11,7 @@ Reference for the new numbers: RTX 3060 Ti 8 GB, Ryzen 5 5600X, Debian 13, free 
 | Decode AAC audio | not in any edition: the clip imports silent and the log fills with `Failed to decode the audio samples` | table, measured |
 | Variable frame rate, interlaced footage | import but misbehave (drift, combing): fix them first | community experience, `davincirecode10.sh` thread |
 | Render to H.264 or H.265 | not offered (those encoders need Studio and CUDA detected) | table, [GPU detection](README.md#gpu-detection-x11-vs-wayland) |
-| External scripting API / the MCP servers | the scripting the rest of this repo drives is a Studio feature: expect to work by hand in the free edition | **not verified here** (no free instance was driven through the API) |
+| External scripting API / the MCP servers | **not available**: no *External scripting using* setting in Preferences → General, and `scriptapp("Resolve")` returned `None` with a project open. *Console* and *Scripts* are in the Workspace menu (scripts from inside: not tried) | measured, 21.2.1 in a [diagnostic container](pipelines/diagnostic-containers/) |
 | Remote or dongle-free multi-seat licensing | none: the free edition needs no key, the Studio USB key belongs to one machine and is never put in a shared image | licence |
 
 What it does read: **DNxHR/DNxHD and ProRes** video with **PCM** sound (table; DNxHR measured end to end, see below). AC3 audio decodes. AV1 is listed for decode on any edition (**not verified** here).
