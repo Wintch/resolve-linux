@@ -126,4 +126,5 @@ by the newer one.
   in the same session as a Resolve upgrade (it confounds debugging).
 - Re-validating the MCP tooling and the capability catalog against the new or
   rolled-back Resolve: run `pipelines/regression/run.sh` and refresh
-  [MCP-CAPABILITIES.md](../../MCP-CAPABILITIES.md) by hand.
+  [MCP-CAPABILITIES.md](../../MCP-CAPABILITIES.md) (its action table comes from
+  `pipelines/mcp-benchmark/list_actions.py`).

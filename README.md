@@ -209,7 +209,7 @@ export PYTHONPATH="$PYTHONPATH:$RESOLVE_SCRIPT_API/Modules/"
 
 | | Vendor `ResolveMCP` (`/opt/resolve/bin/ResolveMCP`, Studio 21.1+) | Community [samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp) |
 |---|---|---|
-| Tools | 18 on 21.2 (14 on 21.1); `ResolveMCP --dump-tools` prints them | 37 compound tools, ~720 `action=` values; `--full` gives one tool per API method; an optional Node server edits `.drp/.drt/.drx` files offline |
+| Tools | 19 on 21.2.1 (18 on 21.2, 14 on 21.1); `ResolveMCP --dump-tools` prints them | 37 compound tools, ~800 `action=` values; `--full` gives one tool per API method; an optional Node server edits `.drp/.drt/.drx` files offline |
 | Model | send Python to `run_script` (sandboxed: no files, network, processes); `run_script_unsafe` has full system access | typed actions, safety layer (dry-run, risk ratings, typed errors), no caller-supplied code |
 | Extras | API stubs and docs from the installed build (including the Fusion UI Manager API), `generate_lut` builds a `.cube` from a Python function | optional ML extras (whisper, librosa, open_clip, transformers, opencv, numpy) for transcription, beat detection, similarity |
 

@@ -7,8 +7,8 @@ catalog it was tested against is [../../MCP-CAPABILITIES.md](../../MCP-CAPABILIT
 
 The two servers:
 
-- **native**: `/opt/resolve/bin/ResolveMCP`, bundled with Resolve Studio 21.1+. 18 tools on 21.2
-  (14 on 21.1.1), code-execution model: you send Python to `run_script` (sandboxed Python 3.14).
+- **native**: `/opt/resolve/bin/ResolveMCP`, bundled with Resolve Studio 21.1+. 19 tools on 21.2.1
+  (18 on 21.2, 14 on 21.1.1), code-execution model: you send Python to `run_script` (sandboxed Python 3.14).
 - **community**: [`samuelgursky/davinci-resolve-mcp`](https://github.com/samuelgursky/davinci-resolve-mcp),
   a separate checkout (default `~/resolve-install/davinci-resolve-mcp`, override with
   `RESOLVE_MCP_COMMUNITY_REPO`). 37 compound tools with typed `action=` values, no
@@ -362,9 +362,10 @@ venv/bin/python scripts/doctor.py                      # core checks [OK]; the s
 ```
 
 Then run the regression suite ([../regression/](../regression/), `./run.sh`): it compares the tool and
-action lists with the recorded baselines (37 tools at v5.2.11), runs `validate_client.py` and the live
+action lists with the recorded baselines (37 tools at v5.14.38), runs `validate_client.py` and the live
 checks of both servers in a fresh `-nogui` session. Review any baseline FAIL, accept it with
-`./run.sh --offline --update-baselines`, and update [MCP-CAPABILITIES.md](../../MCP-CAPABILITIES.md).
+`./run.sh --offline --update-baselines`, and regenerate the table of
+[MCP-CAPABILITIES.md](../../MCP-CAPABILITIES.md): `python3 list_actions.py <checkout>/src/server.py`.
 If a patch stops applying, re-apply it by hand and regenerate it with `git format-patch -1`.
 
 Notes:
