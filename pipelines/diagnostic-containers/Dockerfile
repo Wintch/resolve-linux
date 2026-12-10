@@ -44,6 +44,9 @@ COPY extras/ /opt/resolve/Extras/
 # there is no sound card here, and without an audio device a render that has audio stays at 0 %;
 # the community server writes its log inside its own checkout
 RUN printf 'pcm.!default { type null }\n' > /etc/asound.conf; chown -R resolve:resolve /opt/davinci-resolve-mcp/logs
+# a desktop Debian has this; with it Studio lists .py scripts under Workspace > Scripts (free does not, with or without)
+RUN set -eux; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libpython3.13; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
 # the font one of the community subtitle presets needs (a renamed Noto, see compat_font.py)
 COPY repo/pipelines/diagnostic/compat_font.py /tmp/compat_font.py
 RUN set -eux; apt-get update; \

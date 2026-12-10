@@ -50,6 +50,6 @@ Under the virtual display the log also fills with `Failed to register OpenGL obj
 
 ## Not covered yet
 - 21.2.1 installed natively, and drivers or cards other than the one above.
-- The free edition inside Resolve (codecs it reads, what a script run from Workspace > Scripts can import and export).
+- Moving a project exported by the free edition into Studio (what free reads and exports is measured: [FREE-EDITION.md](FREE-EDITION.md#scripting-from-inside-resolve)).
 - The GUI under the virtual display (`--gui-xvfb`), the SSH dispatcher and the desktop-bound `headless` backend: skipped in a container.
 - `media_pool.append_to_timeline` archiving an empty timeline under `-nogui`.
