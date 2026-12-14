@@ -98,6 +98,9 @@ Reference run on Resolve Studio 21.2 + community server v5.2.11 (`-nogui`, no `-
 
 Studio 21.2.1 + community server v5.14.38 in the [diagnostic container](../diagnostic-containers/) (`check.sh`): **90 OK, 4 WARN, 4 SKIP, 1 FAIL**. Same failure; the extra SKIPs are what a container cannot do (no desktop display, no SSH dispatcher), and two more WARNs are the local patches in the checkout and Extras packages not installed.
 
+Studio 21.2.1 + community server v7.1.2, same container, 2026-12-14: **88 OK, 6 WARN, 4 SKIP, 1 FAIL**. Same failure;
+the two extra WARNs are the version change and three new actions, against baselines that still record v5.14.38.
+
 | Status | Check | What it means |
 |---|---|---|
 | FAIL | `t40` `RippleDeleteSilence` | Resolve bug, not the suite: on a 6 s clip (tone, 2 s of silence, tone) `TimelineItem.RippleDeleteSilence({"threshold": -45.0})` returns `True` and removes the **whole** audio item instead of the 2 s gap. Seen under `-nogui`; do not use it, cut silence outside Resolve (e.g. ffmpeg `silencedetect`) and rebuild from ranges |

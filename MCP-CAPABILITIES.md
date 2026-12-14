@@ -10,8 +10,8 @@ catalog; this file is just the map.
 ## Version
 
 Community server **v7.1.2**: 37 tools, 804 actions in the table below. A name in the table means the server
-offers it, not that it was run here. **v7.1.2 has not been run against Resolve here yet**: the last live run was
-v5.14.38 ([UPGRADE-21.2.1.md](UPGRADE-21.2.1.md)).
+offers it, not that it was run here: what was run is in the regression suite. v7.1.2 passes it on Studio 21.2.1
+in a container, with the one known Resolve failure ([known results](pipelines/regression/README.md#known-results)).
 
 The count depends on how it is taken. The regression suite reads the tool descriptions and finds 756; all of
 them are in this table, which adds 48 that the server offers and does not describe. Compared with v5.14.38
