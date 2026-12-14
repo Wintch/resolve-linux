@@ -9,23 +9,30 @@ catalog; this file is just the map.
 
 ## Version
 
-Community server **v5.14.38**: 37 tools, 801 actions in the table below. A name in the table means the server
-offers it, not that it was run here: what was run is in the regression suite and
-[UPGRADE-21.2.1.md](UPGRADE-21.2.1.md).
+Community server **v7.1.2**: 37 tools, 804 actions in the table below. A name in the table means the server
+offers it, not that it was run here. **v7.1.2 has not been run against Resolve here yet**: the last live run was
+v5.14.38 ([UPGRADE-21.2.1.md](UPGRADE-21.2.1.md)).
 
-The count depends on how it is taken. The regression suite reads the tool descriptions and finds 753; all of
-them are in this table, which adds 48 that the server offers and does not describe. The table this one replaces
-(v4.13.2, 721) also listed four actions under `media_pool_item_markers` that are no longer offered there:
-`set_name`, `link_full_resolution_media`, `monitor_growing_file`, `replace_clip_preserve_sub_clip`. They are
-under `media_pool_item`.
+The count depends on how it is taken. The regression suite reads the tool descriptions and finds 756; all of
+them are in this table, which adds 48 that the server offers and does not describe. Compared with v5.14.38
+(801 actions), three are new (`media_pool.apply_clip_data`, `render.check_progress`, `render.find_magic_masks`)
+and none is gone.
 
 Behaviour that applies across tools:
 
 - Every timeline-scoped tool takes `timeline_id` / `timeline_name`; the `timeline_item*` tools take `timeline_item_id`.
 - A parameter passed beside `action` instead of inside `params` is refused (`UNKNOWN_ARGUMENTS`).
 - Errors come back with MCP `isError: true`.
-- Calls share one lock between server processes, several actions ask for a confirmation token and several outputs
-  are confined to a temporary directory: see [UPGRADE-21.2.1.md](UPGRADE-21.2.1.md).
+- Calls share one lock between server processes: a call that waits 30 s gets `RESOLVE_BUSY` and has not run.
+  Several actions ask for a confirmation token.
+
+Changes in v7 that can break an existing caller (from the upstream changelog, not tried here):
+
+- Exports and renders are refused outside Documents, Movies, Videos, Desktop, Downloads, the temp folder and the
+  analysis `outputs` folder. Add a folder with `DAVINCI_RESOLVE_MCP_OUTPUT_DIR=default:/path`.
+- Replacing an existing file needs `overwrite=true`.
+- `render` `start` needs `job_ids`, or `all: true` for the whole queue.
+
 - `script_plugin` has no `execute` / `run_inline`: the server does not run caller-supplied code.
 
 ## Full tool → action catalog
@@ -41,9 +48,9 @@ Behaviour that applies across tools:
 | `project_manager_cloud` | 4 | `create`, `load`, `import_project`, `restore` |
 | `project_manager_database` | 3 | `get_current`, `list`, `set_current` |
 | `project_settings` | 20 | `get_project_settings_presets`, `get_name`, `set_name`, `get_setting`, `set_setting`, `get_unique_id`, `get_presets`, `set_preset`, `refresh_luts`, `get_gallery`, `export_frame_as_still`, `project_summary`, `load_burnin_preset`, `insert_audio`, `get_color_groups`, `add_color_group`, `delete_color_group`, `apply_fairlight_preset`, `generate_speech`, `reset_intellisearch_analysis` |
-| `render` | 40 | `get_audio_formats`, `get_audio_codecs`, `add_job`, `delete_job`, `delete_all_jobs`, `list_jobs`, `get_job_status`, `verify_output`, `start`, `stop`, `is_rendering`, `get_formats`, `get_codecs`, `get_format_and_codec`, `set_format_and_codec`, `get_mode`, `set_mode`, `get_resolutions`, `get_settings`, `set_settings`, `list_presets`, `load_preset`, `save_preset`, `delete_preset`, `quick_export_presets`, `quick_export`, `render_capabilities`, `probe_render_matrix`, `probe_render_settings`, `validate_render_settings`, `safe_set_render_settings`, `prepare_render_job`, `render_job_lifecycle_probe`, `quick_export_capabilities`, `safe_quick_export`, `export_render_boundary_report`, `list_delivery_targets`, `resolve_delivery_target`, `list_loudness_standards`, `prepare_delivery_job` |
+| `render` | 42 | `get_audio_formats`, `get_audio_codecs`, `add_job`, `delete_job`, `delete_all_jobs`, `list_jobs`, `get_job_status`, `verify_output`, `check_progress`, `find_magic_masks`, `start`, `stop`, `is_rendering`, `get_formats`, `get_codecs`, `get_format_and_codec`, `set_format_and_codec`, `get_mode`, `set_mode`, `get_resolutions`, `get_settings`, `set_settings`, `list_presets`, `load_preset`, `save_preset`, `delete_preset`, `quick_export_presets`, `quick_export`, `render_capabilities`, `probe_render_matrix`, `probe_render_settings`, `validate_render_settings`, `safe_set_render_settings`, `prepare_render_job`, `render_job_lifecycle_probe`, `quick_export_capabilities`, `safe_quick_export`, `export_render_boundary_report`, `list_delivery_targets`, `resolve_delivery_target`, `list_loudness_standards`, `prepare_delivery_job` |
 | `media_storage` | 7 | `get_volumes`, `get_subfolders`, `get_files`, `reveal`, `import_to_pool`, `add_clip_mattes`, `add_timeline_mattes` |
-| `media_pool` | 52 | `create_multicam_clip`, `get_root_folder`, `get_current_folder`, `set_current_folder`, `add_subfolder`, `delete_folders`, `move_folders`, `refresh`, `create_timeline`, `create_timeline_from_clips`, `import_timeline`, `delete_timelines`, `append_to_timeline`, `import_media`, `import_bounded_media`, `delete_clips`, `move_clips`, `relink`, `unlink`, `export_metadata`, `get_unique_id`, `create_stereo_clip`, `auto_sync_audio`, `get_selected`, `set_selected`, `get_clip_mattes`, `get_timeline_mattes`, `delete_clip_mattes`, `import_folder`, `ingest_capabilities`, `setup_multicam_timeline`, `probe_ingest_item`, `probe_media_pool`, `safe_import_media`, `safe_import_sequence`, `safe_import_folder`, `organize_clips`, `copy_metadata`, `normalize_metadata`, `probe_clip_properties`, `metadata_field_inventory`, `safe_relink`, `safe_unlink`, `check_proxy_media_compatibility`, `link_proxy_checked`, `link_full_resolution_checked`, `set_clip_marks`, `get_clip_marks`, `capture_media_template`, `clear_clip_marks`, `copy_clip_annotations`, `media_pool_boundary_report` |
+| `media_pool` | 53 | `create_multicam_clip`, `get_root_folder`, `get_current_folder`, `set_current_folder`, `add_subfolder`, `delete_folders`, `move_folders`, `refresh`, `create_timeline`, `create_timeline_from_clips`, `import_timeline`, `delete_timelines`, `append_to_timeline`, `import_media`, `import_bounded_media`, `delete_clips`, `move_clips`, `relink`, `unlink`, `export_metadata`, `get_unique_id`, `create_stereo_clip`, `auto_sync_audio`, `get_selected`, `set_selected`, `get_clip_mattes`, `get_timeline_mattes`, `delete_clip_mattes`, `import_folder`, `ingest_capabilities`, `setup_multicam_timeline`, `probe_ingest_item`, `probe_media_pool`, `safe_import_media`, `safe_import_sequence`, `safe_import_folder`, `organize_clips`, `copy_metadata`, `normalize_metadata`, `apply_clip_data`, `probe_clip_properties`, `metadata_field_inventory`, `safe_relink`, `safe_unlink`, `check_proxy_media_compatibility`, `link_proxy_checked`, `link_full_resolution_checked`, `set_clip_marks`, `get_clip_marks`, `capture_media_template`, `clear_clip_marks`, `copy_clip_annotations`, `media_pool_boundary_report` |
 | `folder` | 13 | `get_clips`, `get_name`, `get_subfolders`, `is_stale`, `get_unique_id`, `export`, `transcribe_audio`, `clear_transcription`, `perform_audio_classification`, `clear_audio_classification`, `analyze_for_intellisearch`, `analyze_for_slate`, `remove_motion_blur` |
 | `media_pool_item` | 34 | `get_name`, `get_metadata`, `set_metadata`, `get_third_party_metadata`, `set_third_party_metadata`, `get_media_id`, `get_clip_property`, `set_clip_property`, `get_clip_color`, `set_clip_color`, `clear_clip_color`, `link_proxy`, `unlink_proxy`, `replace_clip`, `set_name`, `link_full_resolution_media`, `monitor_growing_file`, `replace_clip_preserve_sub_clip`, `get_unique_id`, `transcribe_audio`, `clear_transcription`, `get_transcription`, `extract_frames`, `perform_audio_classification`, `clear_audio_classification`, `analyze_for_intellisearch`, `analyze_for_slate`, `remove_motion_blur`, `get_audio_mapping`, `get_mark_in_out`, `set_mark_in_out`, `clear_mark_in_out`, `open_in_viewer`, `get_timeline` |
 | `media_pool_item_markers` | 11 | `add`, `get_all`, `get_by_custom_data`, `update_custom_data`, `get_custom_data`, `delete_by_color`, `delete_at_frame`, `delete_by_custom_data`, `add_flag`, `get_flags`, `clear_flags` |

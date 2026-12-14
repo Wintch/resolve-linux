@@ -610,7 +610,7 @@ def check_render(c, v):
     job = ok(ca(c, "render", "add_job"), "add_job").get("job_id")
     expect(job, "add_job gave no job id")
     state["render_started"] = True
-    data = ok(ca(c, "render", "start"), "render start")
+    data = ok(ca(c, "render", "start", {"job_ids": [job]}), "render start")
     expect(data.get("success") is True, "StartRendering returned False")
     t0, status = time.monotonic(), {}
     while time.monotonic() - t0 < 180:

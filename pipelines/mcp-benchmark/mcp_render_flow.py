@@ -50,7 +50,7 @@ ss = tool("render", "set_settings", {"settings": {"TargetDir": OUT, "CustomName"
 print("SET:", json.dumps(ss)[:900])
 job = tool("render", "add_job")
 print("add_job ->", json.dumps(job)[:160])
-t0 = time.time(); tool("render", "start")
+t0 = time.time(); tool("render", "start", {"all": True})  # the project is new: only this job is queued
 while time.time() - t0 < 120:
     d = tool("render", "is_rendering", show=False)
     if "true" not in json.dumps(d).lower(): break
