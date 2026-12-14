@@ -30,7 +30,7 @@ The two servers:
 | `grain_timeline_toggle.py` | Toggles an effect node on a *timeline-level* node graph and proves it by pixel-diffing stills. |
 | `audio_loudness_check.py` | Export-time loudness gate (~-14 LUFS, true peak ≤ -1 dBTP) with `ffmpeg loudnorm`; `--selftest` needs no Resolve. |
 | `mcp_probe.py`, `mcp_render_flow.py`, `mcp_filter_test.py` | Small stdio probes: start + one call, a full render through the community server, the filter. Each takes the server command as arguments. |
-| `patches/app_control-headless-restart.patch` | Local patch to the community server: `restart_app` relaunches with `-nogui` on Linux. |
+| `patches/npm-allow-better-sqlite3.patch` | Local patch to the community server: approves the install script of `better-sqlite3` for npm. |
 | `requirements.txt` | For a standalone venv (`mcp`, `numpy`, `pillow`); the community checkout's venv already has them. |
 
 ## Running
@@ -140,11 +140,9 @@ checks it. Override the blocked list with `RESOLVE_MCP_NATIVE_BLOCK`.
 expected value at line 1 column 1". The shim moves Python's `sys.stdout` to stderr and leaves
 fd 1 to the server.
 
-**`restart_app`.** Upstream relaunches Resolve on Linux with no arguments, which silently
-drops `-nogui`: the restarted instance is a GUI one and `resolve_headless.py status` reports
-`headless: False`. `patches/app_control-headless-restart.patch` adds `-nogui`. Under the `xvfb`
-backends that patched relaunch would come back as a `-nogui` instance instead of the GUI inside Xvfb: avoid
-`restart_app` there (not tested).
+**`restart_app`.** Since upstream v7 the restart starts the same Resolve in the same mode, so a
+`-nogui` instance comes back as `-nogui` and the local patch that did that is gone. Not yet tested
+here under the `xvfb` or `nogui` backends.
 
 ## Liveness and recovery
 
@@ -346,8 +344,8 @@ call. Every such fallback is recorded in `client.fallbacks` (capability + why);
 
 ## Upgrading the community server
 
-The checkout carries local commits on top of an upstream tag: the `-nogui` restart patch and,
-if npm needs it, an `allowScripts` approval for `better-sqlite3`.
+The checkout carries, if npm needs it, one local commit on top of an upstream tag: an
+`allowScripts` approval for `better-sqlite3`.
 
 ```bash
 cd <community repo>
