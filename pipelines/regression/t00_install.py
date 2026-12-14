@@ -379,13 +379,17 @@ def check_ldd():
 
 
 def local_patches():
-    """The two local commits every upgrade cherry-picks. -> list of what is missing."""
+    """The -nogui restart and the local npm commit an upgrade needs. -> list of what is missing."""
     missing = []
     app = (COMMUNITY_REPO / "src" / "utils" / "app_control.py").read_text()
     m = re.search(r"==\s*['\"]linux['\"]\s*:\s*\n\s*subprocess\.Popen\(\[([^\]]*)\]", app)
-    if not m or "-nogui" not in m.group(1):
+    runtime = COMMUNITY_REPO / "src" / "utils" / "resolve_runtime.py"
+    # upstream v7 restarts in the mode Resolve was running in; older releases need the flag patched in
+    same_mode = ("resolve_runtime.relaunch_command()" in app and runtime.exists()
+                 and "return [executable, HEADLESS_FLAG]" in runtime.read_text())
+    if not same_mode and (not m or "-nogui" not in m.group(1)):
         missing.append("restart_resolve_app does not relaunch with -nogui on Linux (it would open a GUI Resolve "
-                       "on the person's seat): cherry-pick the app-control patch")
+                       "on the person's seat)")
     pkg = json.loads((COMMUNITY_REPO / "package.json").read_text())
     lock = COMMUNITY_REPO / "package-lock.json"
     want = None
