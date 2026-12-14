@@ -360,7 +360,7 @@ venv/bin/python scripts/doctor.py                      # core checks [OK]; the s
 ```
 
 Then run the regression suite ([../regression/](../regression/), `./run.sh`): it compares the tool and
-action lists with the recorded baselines (37 tools at v5.14.38), runs `validate_client.py` and the live
+action lists with the recorded baselines (37 tools at v7.1.2), runs `validate_client.py` and the live
 checks of both servers in a fresh `-nogui` session. Review any baseline FAIL, accept it with
 `./run.sh --offline --update-baselines`, and regenerate the table of
 [MCP-CAPABILITIES.md](../../MCP-CAPABILITIES.md): `python3 list_actions.py <checkout>/src/server.py`.

@@ -1,5 +1,5 @@
 {
- "actions": 753,
+ "actions": 756,
  "capabilities": [
   "drx_track_grade_check",
   "duplicate_make_current",
@@ -327,6 +327,7 @@
    "actions": [
     "add_subfolder",
     "append_to_timeline",
+    "apply_clip_data",
     "auto_sync_audio",
     "capture_media_template",
     "check_proxy_media_compatibility",
@@ -576,10 +577,12 @@
   {
    "actions": [
     "add_job",
+    "check_progress",
     "delete_all_jobs",
     "delete_job",
     "delete_preset",
     "export_render_boundary_report",
+    "find_magic_masks",
     "get_audio_codecs",
     "get_audio_formats",
     "get_codecs",
