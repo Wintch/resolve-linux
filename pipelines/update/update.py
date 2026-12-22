@@ -4,7 +4,7 @@
     update.py check            what is pinned and what is newest (changes nothing)
     update.py preflight        is this host ready for `run`? (changes nothing)
     update.py run              check, build, test; on PASS commit and push, on FAIL change nothing
-    update.py run --no-push    the same, but leave the commit on a local branch: for a first, watched run
+    update.py run --no-push    the same, but leave the commit on a local branch: for a first run, or without push access
 
 check exits 0 (nothing newer), 10 (something newer) or 2 (could not tell). preflight and run exit 0 (fine),
 1 (the new versions failed the tests) or 2 (could not run). The last line of `run` is always "RESULT: ...".
@@ -16,7 +16,6 @@ All work happens in a throwaway git worktree, so the checkout it runs from is ne
     RESOLVE_UPDATE_GPU_ENTER, RESOLVE_UPDATE_GPU_LEAVE
                          optional executables run right before and after the only part that uses the GPU (the suite):
                          reserve and release it. If ENTER fails the suite is not run; LEAVE always runs after ENTER
-Whoever schedules `run` tells the people who share the machine.
 """
 import argparse
 import datetime
@@ -36,7 +35,7 @@ DOCKERFILE = "pipelines/diagnostic-containers/Dockerfile"
 BASELINES = "pipelines/regression/baselines"
 CHANGELOG = "pipelines/update/CHANGES.md"
 MCP_REPO = "https://github.com/samuelgursky/davinci-resolve-mcp"
-REMOTE = os.environ.get("RESOLVE_UPDATE_REMOTE", "gitea")
+REMOTE = os.environ.get("RESOLVE_UPDATE_REMOTE", "origin")
 MIN_FREE_GB = int(os.environ.get("RESOLVE_UPDATE_MIN_FREE_GB", "60"))
 CONTAINER = "resolve-diag-studio"
 IMAGE = "resolve-diag-studio"
@@ -178,7 +177,7 @@ def summary(news):
 
 
 def release_notes(news):
-    """The upstream release texts, for the private report only (they are other people's words)."""
+    """The upstream release texts, for the local report only (they are other people's words)."""
     if "mcp" not in news:
         return ""
     old, new = news["mcp"]
