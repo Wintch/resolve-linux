@@ -58,6 +58,8 @@ class UpdateTest(unittest.TestCase):
         saved = next(i for i, c in enumerate(calls) if c.startswith("docker cp") and "DaVinciResolve/logs" in c)
         removed = max(i for i, c in enumerate(calls) if c.startswith("docker volume rm"))
         self.assertLess(saved, removed)
+        seeded = next(i for i, c in enumerate(calls) if f"{update.SEED}:/from:ro" in c)
+        self.assertLess(seeded, next(i for i, c in enumerate(calls) if "check.sh" in c))
         self.assertEqual(calls[-1], "RESOLVE_UPDATE_GPU_LEAVE")
 
     def test_a_log_copy_that_hangs_keeps_the_fail_verdict(self):
@@ -75,6 +77,13 @@ class UpdateTest(unittest.TestCase):
                                      gpu_hook=lambda *a: None), mock.patch("builtins.print"):
                 self.assertFalse(update.build_and_test(tmp, tmp, {"resolve": "1.0", "makeresolvedeb": "1.0"},
                                                        tmp / "run-x.log"))
+
+    def test_the_seed_cannot_be_the_volume_that_gets_removed(self):
+        with mock.patch.multiple(update, SEED=update.VOLUME, state_dir=lambda: Path("."), need_env=lambda name: None,
+                                 refuse_if_in_use=lambda: None, sh=lambda argv, **kwargs: (0, "")), \
+                mock.patch.object(update.shutil, "which", return_value="x"):
+            with self.assertRaisesRegex(update.CannotRun, "cannot be"):
+                update.preflight()
 
 
 if __name__ == "__main__":

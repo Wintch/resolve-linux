@@ -36,6 +36,7 @@ what is missing. Environment:
 
 | Variable | What |
 |---|---|
+| `RESOLVE_UPDATE_SEED_VOLUME` | Docker volume with a home where the suite has passed (default `resolve-diag-studio`); each run tests on a fresh copy of it. A brand-new home did not become scriptable in 120 s (seen on 21.2.1 and 21.2.2, cause not found) |
 | `RESOLVE_UPDATE_DIR` | state folder outside the repository: reports, logs, installers (the last two versions are kept) |
 | `MAKERESOLVEDEB` | path to the newest `makeresolvedeb_*_multi.sh`, downloaded by hand from [its author](https://www.danieltufvesson.com/makeresolvedeb) |
 | `RESOLVE_EXTRAS` | the Extras package folders Studio asks for at start |

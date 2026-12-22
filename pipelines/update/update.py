@@ -44,6 +44,7 @@ CANDIDATE = "candidate"
 VOLUME = "resolve-diag-update"
 RESOLVE_LOGS = "/home/resolve/.local/share/DaVinciResolve/logs"
 OURS = "label=resolve-update=1"
+SEED = os.environ.get("RESOLVE_UPDATE_SEED_VOLUME", "resolve-diag-studio")   # a home where the suite has already passed
 CODE = ["pipelines/update/update.py"] + [f"pipelines/diagnostic-containers/{n}.sh" for n in ("build", "run", "check")]
 # nothing that looks like one installation or a credential goes into the public history
 PRIVATE = re.compile(r"\b(?:10(?:\.\d{1,3}){3}|(?:192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2})\b|/home/(?!resolve\b)\w+"
@@ -247,6 +248,11 @@ def preflight():
     sh(["lsusb", "-d", os.environ.get("RESOLVE_DONGLE_ID", "096e:0201")])
     sh(["nvidia-smi", "-L"])
     refuse_if_in_use()
+    # Resolve on a brand-new home did not become scriptable: each run starts from a copy of one that works
+    if SEED == VOLUME:   # the temporary volume is removed before the copy
+        raise CannotRun(f"RESOLVE_UPDATE_SEED_VOLUME cannot be {VOLUME}")
+    if sh(["docker", "volume", "inspect", SEED], check=False)[0] != 0:
+        raise CannotRun(f"no volume {SEED} to start from: run check.sh with it once, or set RESOLVE_UPDATE_SEED_VOLUME")
     root = sh(["docker", "info", "--format", "{{.DockerRootDir}}"])[1].strip()
     for path in (state, Path(root)):
         free = shutil.disk_usage(path if path.exists() else path.anchor).free // 10**9
@@ -285,8 +291,13 @@ def build_and_test(tree, state, target, log):
            "CHECK_LOG": str(state / "check.log")}
     sh(["bash", pipe / "diagnostic-containers/build.sh", "studio", installers, maker], cwd=tree, timeout=2 * 3600,
        log=log, env=env)
-    sh(["docker", "volume", "rm", "-f", VOLUME], log=log)   # a clean home: nothing carried over, nothing migrated
     refuse_if_in_use()   # again: hours may have passed, and check.sh replaces a container of that name
+    sh(["docker", "volume", "rm", "-f", VOLUME], log=log)   # nothing carried over from an earlier run
+    # no GPU here; the original is mounted read-only and the copy is compared with it
+    sh(["docker", "run", "--rm", "--network", "none", "--label", "resolve-update=1", "--user", "0",
+        "--entrypoint", "sh", "-v", f"{SEED}:/from:ro", "-v", f"{VOLUME}:/to", f"{IMAGE}:{CANDIDATE}",
+        "-c", "cp -a /from/. /to/ && cd /from && find . -type f -exec sha256sum {} + >/tmp/sums && "
+              "cd /to && sha256sum -c --quiet /tmp/sums"], timeout=900, log=log)   # files only: a socket never compares
     gpu_hook("RESOLVE_UPDATE_GPU_ENTER", log, 3600)
     passed = False
     try:
