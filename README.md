@@ -148,7 +148,7 @@ From Blackmagic's "Supported Formats and Codecs" (Rocky Linux table), confirmed 
 | H.265/HEVC decode/encode | **Studio only**, NVIDIA GPU-accelerated | same shape as H.264 |
 | **AAC** (aac/m4a) | **unsupported, decode and encode** | also excluded as embedded audio in containers (PCM/mp3/flac only) |
 | AC3 | decodes | fixed long ago, no special handling needed |
-| AV1 | decode and encode, NVIDIA GPU-accelerated | |
+| AV1 | decode and encode, NVIDIA GPU-accelerated | the encoder needs an RTX 40 series card or newer: the reference RTX 3060 Ti only decodes |
 
 - **AAC is the real gotcha**: typical phone/camera footage plays silent and renders throw hundreds of
   `IO.Audio | ERROR | Failed to decode the audio samples` lines. The Media Pool still shows `Audio Codec: AAC`, which
@@ -366,6 +366,7 @@ survey.
 | [mcp-benchmark/](pipelines/mcp-benchmark/) | the automation layer: `ResolveClient`, its live test, native-vs-community benchmarks, the `-nogui`/Xvfb launchers, `mcp_filter.py`, `resolve_mcp_wrapper.sh` (what `.mcp.json` points at), loudness gate, pixel-diff grade check |
 | [regression/](pipelines/regression/) | one command (`run.sh`) to validate the rig after upgrading Resolve, the community server, the driver or the wrappers: install and API-surface baselines, `ResolveClient`, both MCP servers, the 21.2 scripting additions and the session backends, on the fixture project only |
 | [prepare-for-resolve/](pipelines/prepare-for-resolve/) | normalizes a folder of footage before import: AAC → PCM, VFR → nearest standard constant rate, interlacing, unsupported codecs; `--edition free` makes DNxHR `.mov` files for the free edition (tiers with `--dnxhr-profile`), the default `studio` prefers NVENC and warns when it falls back to CPU; has a test |
+| [update/](pipelines/update/) | one command to move the pinned Resolve, community server and makeresolvedeb versions to the newest, keeping them only if the regression suite passes in the diagnostic container (not yet run end to end) |
 | [resolve-update/](pipelines/resolve-update/) | downloading the Linux installer (no account) and updating Resolve with makeresolvedeb, with a rollback path: repacked `.deb`s of the working build (`dpkg-repack`) and a project/config snapshot |
 | [resolve-backup/](pipelines/resolve-backup/) | on-demand snapshot of Resolve's Disk Database projects and user config (Fusion, Fairlight), timestamped, outside git |
 | [resolve-power/](pipelines/resolve-power/) | holds CPU/GPU at full performance while Resolve runs and restores afterwards; can pause a named systemd power service meanwhile (`--pause-unit`); `--adaptive` goes full only while the timeline has heavy effects or a render is running |
@@ -382,14 +383,11 @@ Run the Python tools with the community MCP checkout's venv, or a venv built fro
 - **Separate benchmarks for AI Ultra NR vs Temporal NR**: neither has a scripting method before 21.2 (whether 21.2's
   `TimelineItem.AddEffect` takes them is untested), so each has to be applied by hand on its own test clip.
 
-## Related projects
+## Scope and related projects
 
-This repo is about **DaVinci Resolve** on Linux. Two public projects sit next to it and are not documented here:
-
-| Project | Purpose |
-|---|---|
-| [Wintch/bridgeai](https://github.com/Wintch/bridgeai) (MIT) | the chat agents that *use* this: they reach Resolve through the MCP servers, and hold the host-side launchers |
-| ArtCraft's open-source apps, such as [EffectCraft](https://github.com/storytold/effectcraft) (motion graphics) and [FilmCraft](https://github.com/storytold/filmcraft) (video editor), MIT or Apache-2.0 | separate programs, not part of Resolve; their containers and agent setup belong to bridgeai |
+This repo is about **DaVinci Resolve** on Linux and its integration with
+[Wintch/bridgeai](https://github.com/Wintch/bridgeai) (MIT): the chat agents there reach Resolve through the MCP
+servers, and it holds the host-side launchers. Other applications are out of scope here.
 
 ## License
 

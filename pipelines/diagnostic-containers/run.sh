@@ -29,11 +29,11 @@ case "$action" in
             usb=(--device "/dev/bus/usb/$bus/$dev")
         fi
         docker rm -f "$name" >/dev/null 2>&1 || true
-        docker run -d --name "$name" --hostname "$name" --init \
+        docker run -d --name "$name" --hostname "$name" --init --label "resolve-update=${RESOLVE_DIAG_LABEL:-0}" \
             --network none --cap-drop ALL --security-opt no-new-privileges \
             --device "${RESOLVE_DIAG_GPU:-nvidia.com/gpu=0}" "${usb[@]}" \
             --shm-size 2g --memory 20g --pids-limit 4096 \
-            -v "$name:/home/resolve" "resolve-diag-$edition:latest" >/dev/null
+            -v "${RESOLVE_DIAG_VOLUME:-$name}:/home/resolve" "${RESOLVE_DIAG_IMAGE:-resolve-diag-$edition:latest}" >/dev/null
         echo "$name up"
         ;;
     down) docker rm -f "$name" ;;

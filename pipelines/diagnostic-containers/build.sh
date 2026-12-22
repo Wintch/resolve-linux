@@ -22,7 +22,7 @@ version="${zip%_Linux.zip}"; version="${version##*_}"
 
 if ! compgen -G "$dir/debs/*.deb" >/dev/null; then
     cp "$maker" "$dir/makeresolvedeb.sh"
-    docker run --rm -v "$dir:/work" -w /work -e UID_GID="$(id -u):$(id -g)" debian:trixie-slim bash -euc '
+    docker run --rm --init --label "resolve-update=${RESOLVE_DIAG_LABEL:-0}" -v "$dir:/work" -w /work -e UID_GID="$(id -u):$(id -g)" debian:trixie-slim bash -euc '
         apt-get update -qq
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends fakeroot dpkg-dev xorriso unzip file >/dev/null
         trap "chown -R $UID_GID /work" EXIT
@@ -43,5 +43,11 @@ if [[ -d "$dir/extras" ]]; then cp -r "$dir/extras/." "$ctx/extras/"; fi
 if [[ "$edition" == studio && -z "$(ls -A "$ctx/extras")" ]]; then
     echo "warning: no $dir/extras: resolve -nogui will exit at start in this image" >&2
 fi
-DOCKER_BUILDKIT=1 docker build -t "resolve-diag-$edition:$version" -t "resolve-diag-$edition:latest" "$ctx"
+# RESOLVE_DIAG_CANDIDATE=<tag>: build under that tag only, so an untested image never becomes "latest"
+if [[ -n "${RESOLVE_DIAG_CANDIDATE:-}" ]]; then
+    tags=(-t "resolve-diag-$edition:$RESOLVE_DIAG_CANDIDATE")
+else
+    tags=(-t "resolve-diag-$edition:$version" -t "resolve-diag-$edition:latest")
+fi
+DOCKER_BUILDKIT=1 docker build "${tags[@]}" "$ctx"
 rm -rf "$ctx"
