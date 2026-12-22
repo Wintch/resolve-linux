@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Offline tests of update.py: versions, tags, pin rewriting, the private-data filter. No network, no GPU."""
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import update
 
@@ -36,6 +39,42 @@ class UpdateTest(unittest.TestCase):
             self.assertTrue(update.PRIVATE.search(text), text)
         for text in ("21.2.1.0007", "/home/resolve/Videos", "1+x@users.noreply.github.com", "v11.6.0", '"community_package": "10.0.1"'):
             self.assertFalse(update.PRIVATE.search(text), text)
+
+    def test_resolve_log_is_saved_before_a_failed_container_goes(self):
+        calls = []
+
+        def fake_sh(argv, **kwargs):
+            calls.append(" ".join(str(a) for a in argv))
+            return (2 if "check.sh" in calls[-1] else 0), ""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "extras").mkdir()
+            env = {"MAKERESOLVEDEB": tmp / "makeresolvedeb_1.0_multi.sh", "RESOLVE_EXTRAS": tmp / "extras"}
+            with mock.patch.multiple(update, sh=fake_sh, need_env=env.get, refuse_if_in_use=lambda: None,
+                                     gpu_hook=lambda name, *a: calls.append(name)):
+                with self.assertRaises(update.CannotRun):
+                    update.build_and_test(tmp, tmp, {"resolve": "1.0", "makeresolvedeb": "1.0"}, tmp / "run-x.log")
+        saved = next(i for i, c in enumerate(calls) if c.startswith("docker cp") and "DaVinciResolve/logs" in c)
+        removed = max(i for i, c in enumerate(calls) if c.startswith("docker volume rm"))
+        self.assertLess(saved, removed)
+        self.assertEqual(calls[-1], "RESOLVE_UPDATE_GPU_LEAVE")
+
+    def test_a_log_copy_that_hangs_keeps_the_fail_verdict(self):
+        def fake_sh(argv, **kwargs):
+            line = " ".join(str(a) for a in argv)
+            if line.startswith("docker cp"):
+                raise update.CannotRun("no end after 60 s")
+            return (1 if "check.sh" in line else 0), ""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "extras").mkdir()
+            env = {"MAKERESOLVEDEB": tmp / "makeresolvedeb_1.0_multi.sh", "RESOLVE_EXTRAS": tmp / "extras"}
+            with mock.patch.multiple(update, sh=fake_sh, need_env=env.get, refuse_if_in_use=lambda: None,
+                                     gpu_hook=lambda *a: None), mock.patch("builtins.print"):
+                self.assertFalse(update.build_and_test(tmp, tmp, {"resolve": "1.0", "makeresolvedeb": "1.0"},
+                                                       tmp / "run-x.log"))
 
 
 if __name__ == "__main__":

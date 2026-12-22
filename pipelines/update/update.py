@@ -42,6 +42,7 @@ CONTAINER = "resolve-diag-studio"
 IMAGE = "resolve-diag-studio"
 CANDIDATE = "candidate"
 VOLUME = "resolve-diag-update"
+RESOLVE_LOGS = "/home/resolve/.local/share/DaVinciResolve/logs"
 OURS = "label=resolve-update=1"
 CODE = ["pipelines/update/update.py"] + [f"pipelines/diagnostic-containers/{n}.sh" for n in ("build", "run", "check")]
 # nothing that looks like one installation or a credential goes into the public history
@@ -287,6 +288,7 @@ def build_and_test(tree, state, target, log):
     sh(["docker", "volume", "rm", "-f", VOLUME], log=log)   # a clean home: nothing carried over, nothing migrated
     refuse_if_in_use()   # again: hours may have passed, and check.sh replaces a container of that name
     gpu_hook("RESOLVE_UPDATE_GPU_ENTER", log, 3600)
+    passed = False
     try:
         rc, out = sh(["bash", pipe / "diagnostic-containers/check.sh", "--keep"], cwd=tree, timeout=3600, log=log,
                      check=False, env=env)
@@ -300,12 +302,21 @@ def build_and_test(tree, state, target, log):
             "export PYTHONPATH=/opt/resolve/Developer/Scripting/Modules/ && "
             "./run.sh --offline --update-baselines"], log=log)
         sh(["docker", "cp", f"{CONTAINER}:/tmp/p/regression/baselines/.", tree / BASELINES], log=log)
+        passed = True
         return True
     finally:
         try:
-            drop_ours(log)
+            if not passed:   # the container and its volume go next, and Resolve's own log with them
+                try:
+                    sh(["docker", "cp", f"{CONTAINER}:{RESOLVE_LOGS}", state / f"resolve-logs-{log.stem}"],
+                       timeout=60, log=log, check=False)
+                except (CannotRun, OSError) as exc:   # only a diagnostic: it must not replace the verdict
+                    print(f"Resolve's log was not saved: {exc}", flush=True)
         finally:
-            gpu_hook("RESOLVE_UPDATE_GPU_LEAVE", log, 300)
+            try:
+                drop_ours(log)
+            finally:
+                gpu_hook("RESOLVE_UPDATE_GPU_LEAVE", log, 300)
 
 
 def commit_and_push(tree, news, push, log):

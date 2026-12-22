@@ -47,7 +47,7 @@ The scheduler tells the people who share the machine.
 
 ## What gets recorded
 
-A report with the upstream release notes and the log, in the state folder. On PASS, an entry in `CHANGES.md` here,
+A report with the upstream release notes and the log, in the state folder; when the suite does not pass, also Resolve's own log (`resolve-logs-run-*`, not for committing). On PASS, an entry in `CHANGES.md` here,
 committed with the new pins and baselines.
 
 ## Limits
