@@ -13,7 +13,10 @@ All work happens in a throwaway git worktree, so the checkout it runs from is ne
     RESOLVE_UPDATE_DIR   state folder outside the repo (lock, reports, installers)
     MAKERESOLVEDEB       path to the newest makeresolvedeb_*_multi.sh
     RESOLVE_EXTRAS       the Extras package folders Studio asks for (see ../diagnostic-containers/README.md)
-Whoever schedules `run` reserves the GPU and tells the people who share the machine.
+    RESOLVE_UPDATE_GPU_ENTER, RESOLVE_UPDATE_GPU_LEAVE
+                         optional executables run right before and after the only part that uses the GPU (the suite):
+                         reserve and release it. If ENTER fails the suite is not run; LEAVE always runs after ENTER
+Whoever schedules `run` tells the people who share the machine.
 """
 import argparse
 import datetime
@@ -254,6 +257,13 @@ def preflight():
     return state
 
 
+def gpu_hook(name, log, timeout):
+    """Run the site's GPU reservation hook, if one is set."""
+    path = os.environ.get(name)
+    if path:
+        sh([path], timeout=timeout, log=log)
+
+
 def build_and_test(tree, state, target, log):
     """Build the candidate image from the worktree and run the suite in it: True on PASS (baselines updated)."""
     maker = need_env("MAKERESOLVEDEB")
@@ -276,6 +286,7 @@ def build_and_test(tree, state, target, log):
        log=log, env=env)
     sh(["docker", "volume", "rm", "-f", VOLUME], log=log)   # a clean home: nothing carried over, nothing migrated
     refuse_if_in_use()   # again: hours may have passed, and check.sh replaces a container of that name
+    gpu_hook("RESOLVE_UPDATE_GPU_ENTER", log, 3600)
     try:
         rc, out = sh(["bash", pipe / "diagnostic-containers/check.sh", "--keep"], cwd=tree, timeout=3600, log=log,
                      check=False, env=env)
@@ -291,7 +302,10 @@ def build_and_test(tree, state, target, log):
         sh(["docker", "cp", f"{CONTAINER}:/tmp/p/regression/baselines/.", tree / BASELINES], log=log)
         return True
     finally:
-        drop_ours(log)
+        try:
+            drop_ours(log)
+        finally:
+            gpu_hook("RESOLVE_UPDATE_GPU_LEAVE", log, 300)
 
 
 def commit_and_push(tree, news, push, log):

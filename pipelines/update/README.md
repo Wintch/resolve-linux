@@ -41,7 +41,9 @@ what is missing. Environment:
 | `RESOLVE_EXTRAS` | the Extras package folders Studio asks for at start |
 | `RESOLVE_UPDATE_MIN_FREE_GB` | free space required before starting (default 60, not measured) |
 
-The scheduler, not this script, reserves the GPU, tells the people who share the machine and frees it afterwards.
+| `RESOLVE_UPDATE_GPU_ENTER` / `_LEAVE` | optional executables run right before and after the suite, the only part that uses the GPU: reserve and release it there. A failing ENTER stops the run |
+
+The scheduler tells the people who share the machine.
 
 ## What gets recorded
 
