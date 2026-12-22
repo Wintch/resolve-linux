@@ -415,8 +415,7 @@ def check_pinned_write(c, v):
     target = rlib.scratch_timeline(v, "pin_target")
     other = rlib.scratch_timeline(v, "pin_other")   # current now
     try:
-        start = run_script(v, FIXTURE_PRELUDE + f"result = timeline({target!r}).GetStartFrame()")
-        frame = start + 100
+        frame = 100   # marker frames count from the timeline start, not in absolute timecode
         data = ok(ca(c, "timeline_markers", "add", {"frame": frame, "color": "Blue", "name": SCRATCH_PREFIX + "marker",
                                                      "timeline_name": target}), "pinned timeline_markers add")
         st = run_script(v, FIXTURE_PRELUDE + f"""
@@ -426,6 +425,7 @@ result = {{"target": {{str(k): m.get("name") for k, m in (timeline({target!r}).G
           "current": cur.GetName() if cur else None}}
 """)
         names = list(st["target"].values())
+        expect(any(float(k) == frame and n == SCRATCH_PREFIX + "marker" for k, n in st["target"].items()), f"marker not at frame {frame}: {st['target']}")
         expect(SCRATCH_PREFIX + "marker" in names, f"marker not on the pinned timeline {target}: {st['target']} ({json.dumps(data)[:120]})")
         expect(SCRATCH_PREFIX + "marker" not in st["other"].values(), f"marker landed on the current timeline {other}: {st['other']}")
         expect(st["current"] == other, f"current timeline moved from {other} to {st['current']!r}")

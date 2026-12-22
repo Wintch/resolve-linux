@@ -2,7 +2,7 @@
 # (~/resolve-install/davinci-resolve-mcp/venv), which already carries all of
 # these -- this file exists so the scripts can also be run from a fresh venv:
 #   python3 -m venv venv && venv/bin/pip install -r requirements.txt
-mcp>=1.30
+mcp>=1.30,<2  # 2.x renames result fields and timeout types; the community server pins <2 too
 numpy
 pillow
 # not pip: ffmpeg/ffprobe (loudness gate, fixtures), espeak-ng (bench_03)

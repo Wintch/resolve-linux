@@ -5,6 +5,7 @@ timeline, load the "H.264 Master" preset, render to ~/Videos/zz_mcp, report the 
 Usage: RENDER_TEST_VIDEO=<clip inside a Media Storage volume> mcp_render_flow.py <server command...>
   e.g. RENDER_TEST_VIDEO=~/Videos/clip.mov mcp_render_flow.py ./resolve_mcp_wrapper.sh xvfb
 Needs a Resolve that can render: the xvfb backend, not headless (-nogui). The output dir must be in Media Storage.
+Exits non-zero unless the project was created and the render verified.
 """
 import json, os, subprocess, sys, time, re
 if len(sys.argv) < 2 or "RENDER_TEST_VIDEO" not in os.environ:
@@ -36,7 +37,9 @@ NAME, OUT = "zz_mcp_render_test", os.path.expanduser("~/Videos/zz_mcp")
 src = os.path.expanduser(os.environ["RENDER_TEST_VIDEO"])
 os.makedirs(OUT, exist_ok=True)  # a missing TargetDir opens a blocking "Render Path Inaccessible" modal
 tool("project_manager", "delete", {"name": NAME, "close_current": True}, show=False)
-tool("project_manager", "create", {"name": NAME})
+if tool("project_manager", "create", {"name": NAME}).get("success") is not True:
+    p.terminate()
+    sys.exit("project not created: stopping before touching whatever project is open")
 print("page before:", json.dumps(tool("resolve_control", "get_page", show=False))[:90])
 print("open_page:", json.dumps(tool("resolve_control", "open_page", {"page": "deliver"}, show=False))[:120])
 print("page after:", json.dumps(tool("resolve_control", "get_page", show=False))[:90])
@@ -50,11 +53,16 @@ ss = tool("render", "set_settings", {"settings": {"TargetDir": OUT, "CustomName"
 print("SET:", json.dumps(ss)[:900])
 job = tool("render", "add_job")
 print("add_job ->", json.dumps(job)[:160])
-t0 = time.time(); tool("render", "start", {"all": True})  # the project is new: only this job is queued
-while time.time() - t0 < 120:
+job_id = job.get("job_id")
+t0 = time.time()
+started = bool(job_id) and tool("render", "start", {"job_ids": [job_id]}).get("success") is True
+while started and time.time() - t0 < 120:
     d = tool("render", "is_rendering", show=False)
     if "true" not in json.dumps(d).lower(): break
     time.sleep(1)
 print("render s=%.1f" % (time.time() - t0)); print("jobs:", json.dumps(tool("render", "list_jobs", show=False))[:260])
+check = tool("render", "verify_output", {"job_id": job_id}) if started else {}
 tool("project_manager", "delete", {"name": NAME, "close_current": True})
 p.terminate(); p.wait(timeout=60)
+if check.get("verdict") != "verified":
+    sys.exit("render not verified: " + json.dumps(check)[:300])

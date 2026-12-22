@@ -83,10 +83,12 @@ async def rename_pass_community(session):
         for i, item in enumerate(items, start=1):
             r = await session.call_tool(
                 "timeline_item",
-                {"action": "set_name", "params": {"id": item["id"], "name": f"Clip {i:02d}"}},
+                {"action": "set_name", "params": {"timeline_item_id": item["id"], "name": f"Clip {i:02d}"}},
             )
             round_trips += 1
-            if getattr(r, "isError", False):
+            # a failure is an ordinary result, and an unknown param is only listed in ignored_params
+            body = json.loads(_flatten(r.content))
+            if getattr(r, "isError", False) or body.get("success") is not True or body.get("ignored_params"):
                 is_error = True
                 error_detail = _flatten(r.content)[:300]
     except Exception as exc:
