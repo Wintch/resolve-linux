@@ -2,8 +2,8 @@
 
 Moves the pinned versions (DaVinci Resolve, the community MCP server, makeresolvedeb) to the newest ones, and keeps
 them only if the [regression suite](../regression/) passes in the [diagnostic container](../diagnostic-containers/).
-Meant to run daily by a scheduler and a small model. **Not yet run end to end** (2026-12-22): the first runs must be
-`run --no-push`, watched by a person.
+Meant to run daily by a scheduler and a small model. First complete run on 2026-12-22 (`run --no-push`, watched). Not scheduled yet: on a
+shared GPU, agree first how the suite reserves it.
 
 ## For whoever runs it (person or model)
 
@@ -24,7 +24,7 @@ The last line of `run` is `RESULT: ...`. Report that line as it is.
 
 - Do not retry, and do not edit code, tests, baselines or pins to make it pass.
 - Do not call `run` if the GPU could not be reserved.
-- It takes a long time (not measured: an 11 GB download, an image build and the suite). Run it in the background and
+- The first run took about half an hour (11 GB download, package, image build and the suite). Run it in the background and
   do not kill it on a short timeout.
 - It pushes only to the private remote. Publishing further is a separate step that a person approves.
 

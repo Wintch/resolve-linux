@@ -8,8 +8,8 @@ MCP servers against each other:
                    the full scripting API).
   - "community" -- samuelgursky/davinci-resolve-mcp, cloned to
                    ~/resolve-install/davinci-resolve-mcp. One MCP tool per
-                   grouped action (compound, 36 tools) or per API method
-                   (granular, 353 tools).
+                   grouped action (compound, 37 tools) or per API method
+                   (granular, a few hundred tools).
 
 Both speak standard MCP over stdio, so both are driven with the same
 mcp.client.stdio machinery -- no protocol-specific code needed per server.

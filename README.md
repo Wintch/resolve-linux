@@ -25,6 +25,7 @@ each editing task covered, the aim is:
 | [MCP-CAPABILITIES.md](MCP-CAPABILITIES.md) | the full tool → action catalog of the community MCP server and the vendor's own `ResolveMCP` |
 | [SCRIPTING-API-21.md](SCRIPTING-API-21.md) | which Resolve 21.x scripting API additions work when exercised live, which hang or stay inconclusive |
 | [PERFORMANCE.md](PERFORMANCE.md) | hardware performance guide: storage and filesystems, RAM, cache placement, proxies, VRAM, swap |
+| [UPGRADE-21.2.2.md](UPGRADE-21.2.2.md) | Resolve 21.2.2 and community server v11.6.0: what changed, what was validated, what was not |
 | [UPGRADE-21.2.1.md](UPGRADE-21.2.1.md) | what changes with Resolve 21.2.1 and community server v5.14.38, validated in a container |
 | [pipelines/](#pipelines) | the tools, one folder each (see below) |
 
