@@ -25,8 +25,8 @@ RUN set -eu; missing="$(for f in /opt/resolve/bin/resolve /opt/resolve/libs/plug
     if [ -n "$missing" ]; then echo "missing libraries:"; echo "$missing"; exit 1; fi
 
 # community MCP server, pinned to a tag AND the commit that tag named when this was written
-ARG MCP_TAG=v11.6.0
-ARG MCP_COMMIT=0b150f773b4edbbf5e9944a76c6fc0c430107828
+ARG MCP_TAG=v11.7.0
+ARG MCP_COMMIT=77f981d18f1d706bd0c60210c756c0e75c7aed73
 RUN set -eux; \
     git clone -q --depth 1 --branch "$MCP_TAG" https://github.com/samuelgursky/davinci-resolve-mcp.git /opt/davinci-resolve-mcp; \
     cd /opt/davinci-resolve-mcp; test "$(git rev-parse HEAD)" = "$MCP_COMMIT"

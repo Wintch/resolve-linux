@@ -1,5 +1,15 @@
 # Version updates
 
+## 2026-12-23: mcp v11.7.0
+
+| component | before | after |
+|---|---|---|
+| mcp | v11.6.0 | v11.7.0 |
+
+MCP server changes: https://github.com/samuelgursky/davinci-resolve-mcp/compare/v11.6.0...v11.7.0
+
+Regression suite: PASS in the diagnostic container.
+
 ## 2026-12-22: resolve 21.2.2, mcp v11.6.0
 
 | component | before | after |

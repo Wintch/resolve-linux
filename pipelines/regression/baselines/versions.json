@@ -1,7 +1,7 @@
 {
- "community_describe": "v11.6.0",
- "community_package": "11.6.0",
- "community_server": "11.6.0",
+ "community_describe": "v11.7.0",
+ "community_package": "11.7.0",
+ "community_server": "11.7.0",
  "resolve_binary": "21.2.2.0009",
  "resolve_package": "davinci-resolve-studio 21.2.2-mrd1.10.1",
  "vendor_tool_count": 19
