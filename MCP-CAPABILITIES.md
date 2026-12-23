@@ -9,8 +9,8 @@ catalog; this file is just the map.
 
 ## Version
 
-Community server **v11.6.0**: 37 tools, 810 actions in the table below. A name in the table means the server
-offers it, not that it was run here: what was run is in the regression suite. v11.6.0 passes it on Studio 21.2.2
+Community server **v11.7.0**: 37 tools, 810 actions in the table below. A name in the table means the server
+offers it, not that it was run here: what was run is in the regression suite. v11.7.0 passes it on Studio 21.2.2
 in a container, with the one known Resolve failure ([known results](pipelines/regression/README.md#known-results)).
 
 The count depends on how it is taken. The regression suite reads the tool descriptions and finds 763; all of

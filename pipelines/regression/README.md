@@ -102,7 +102,11 @@ Studio 21.2.1 + community server v7.1.2, same container, 2026-12-14: **88 OK, 6 
 the two extra WARNs were the version change and three new actions.
 
 Studio 21.2.2 + community server v11.6.0, same container, 2026-12-22: **87 OK, 7 WARN, 4 SKIP, 1 FAIL**. Same failure;
-the new WARN is the scripting stubs that 21.2.2 added. The baselines now record these versions.
+the new WARN is the scripting stubs that 21.2.2 added.
+
+Studio 21.2.2 + community server v11.7.0, same container, 2026-12-23: **89 OK, 5 WARN, 4 SKIP, 1 FAIL**. Same failure.
+The suite finds the same 37 tools and 763 documented actions as in v11.6.0. The baselines now record these versions.
+The optional Lua bridge for the free edition, new in v11.7.0, was not tried.
 
 | Status | Check | What it means |
 |---|---|---|
